@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Domia</string>
+    <string name="tagline">Redacción inmobiliaria</string>
+    <string name="draft_label">Borrador</string>
+    <plurals name="word_count">
+        <item quantity="one">%d palabra</item>
+        <item quantity="other">%d palabras</item>
+    </plurals>
+    <string name="composer_hint">Empieza eligiendo una palabra…</string>
+    <string name="edit_text">Editar texto</string>
+    <string name="done">Listo</string>
+    <string name="undo">Deshacer</string>
+    <string name="clear">Borrar</string>
+    <string name="copy">Copiar</string>
+    <string name="copied">Texto copiado</string>
+    <string name="cleared">Texto borrado</string>
+    <string name="restore">Recuperar</string>
+    <string name="suggestions">Sugerencias</string>
+    <string name="context_start">inicio de frase</string>
+    <string name="context_after">tras «%1$s»</string>
+    <string name="context_prefix">empiezan por «%1$s»</string>
+    <string name="no_matches">No hay sugerencias para «%1$s».\nPulsa ↑ para añadirla tal cual.</string>
+    <string name="input_hint">Escribe una palabra…</string>
+    <string name="add_word">Añadir palabra</string>
+    <string name="new_line">Nueva línea</string>
+</resources>
