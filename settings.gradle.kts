@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Domia"
+rootProject.name = "Dilo"
 include(":app")

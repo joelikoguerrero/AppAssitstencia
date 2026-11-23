@@ -1,0 +1,117 @@
+# Vocabulario por categorías.
+# Categoría:  @id | Nombre visible | emoji
+# Palabra:    texto | emoji (opcional). El texto puede ser una expresión de varias palabras.
+
+@frases | Frases útiles | 💬
+sí | ✅
+no | ❌
+hola | 👋
+adiós | 👋
+gracias | 🙏
+por favor | 🙏
+perdón | 😔
+no entiendo | 🤷
+ayúdame | 🆘
+espera | ✋
+otra vez | 🔁
+quiero decir algo | 💬
+
+@personas | Personas | 👨‍👩‍👧
+yo | 🙋
+tú | 👉
+mamá | 👩
+papá | 👨
+madre | 👩
+padre | 👨
+hermano | 👦
+hermana | 👧
+abuelo | 👴
+abuela | 👵
+amigo | 🧑
+familia | 👨‍👩‍👧
+profesor | 🧑‍🏫
+médico | 🧑‍⚕️
+
+@necesidades | Necesidades | 🙋
+comer | 🍽️
+beber | 🥤
+dormir | 😴
+descansar | 🛋️
+baño | 🚻
+hambre | 😋
+sed | 💧
+sueño | 💤
+dolor | 🤕
+frío | 🥶
+calor | 🥵
+ayuda | 🆘
+medicina | 💊
+
+@comida | Comida y bebida | 🍎
+agua | 💧
+comida | 🍽️
+pan | 🍞
+leche | 🥛
+zumo | 🧃
+fruta | 🍎
+plátano | 🍌
+galletas | 🍪
+pasta | 🍝
+carne | 🍗
+pescado | 🐟
+sopa | 🥣
+café | ☕
+
+@emociones | Emociones | 😊
+feliz | 😄
+contento | 😊
+triste | 😢
+enfadado | 😠
+cansado | 😩
+asustado | 😨
+nervioso | 😬
+tranquilo | 😌
+enfermo | 🤒
+aburrido | 🥱
+bien | 👍
+mal | 👎
+
+@acciones | Acciones | 🏃
+quiero | 🙏
+necesito | ❗
+tengo | ✋
+estoy | 🙂
+voy | 🚶
+ir | 🚶
+venir | 👈
+hacer | 🛠️
+comprar | 🛒
+jugar | ⚽
+hablar | 🗣️
+esperar | ⏳
+ayudar | 🤝
+ver | 👀
+salir | 🚪
+volver | ↩️
+llamar | 📞
+
+@lugares | Lugares | 📍
+casa | 🏠
+colegio | 🏫
+trabajo | 💼
+hospital | 🏥
+parque | 🌳
+tienda | 🏪
+restaurante | 🍴
+calle | 🛣️
+
+@tiempo | Tiempo | 🕒
+hoy | 📅
+mañana | 🌅
+ayer | ⏪
+ahora | ⏱️
+después | ⏩
+antes | ⏮️
+pronto | 🔜
+tarde | 🌇
+noche | 🌙

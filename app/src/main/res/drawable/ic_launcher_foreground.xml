@@ -7,5 +7,5 @@
     <path
         android:fillColor="@color/brand_paper"
         android:fillType="evenOdd"
-        android:pathData="M54,33L76,51V75H32V51Z M40,59h24v4h-24z M40,66h15v4h-15z" />
+        android:pathData="M38,32H70A10,10 0 0 1 80,42V60A10,10 0 0 1 70,70H52L40,80V70H38A10,10 0 0 1 28,60V42A10,10 0 0 1 38,32Z M41,48a4,4 0 1 0 8,0a4,4 0 1 0 -8,0z M50,48a4,4 0 1 0 8,0a4,4 0 1 0 -8,0z M59,48a4,4 0 1 0 8,0a4,4 0 1 0 -8,0z" />
 </vector>
