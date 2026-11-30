@@ -15,7 +15,6 @@ import com.joel.dilo.speech.SpeechState
 import com.joel.dilo.suggestion.LocalSuggestionEngine
 import com.joel.dilo.suggestion.SuggestionEngine
 import com.joel.dilo.suggestion.SuggestionRequest
-import com.joel.dilo.text.TextComposer
 import com.joel.dilo.text.TextComposer.capitalizeFirst
 import com.joel.dilo.text.Tokenizer
 import com.joel.dilo.vocabulary.Category
@@ -25,20 +24,19 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-data class WordChoice(val text: String, val emoji: String?)
+data class WordChoice(val text: String, val emoji: String?, val category: String?)
 
 data class WriterUiState(
-    val text: String = "",
+    val phrase: List<WordChoice> = emptyList(),
     val input: String = "",
     val suggestions: List<WordChoice> = emptyList(),
     val categories: List<Category> = emptyList(),
-    val isEditing: Boolean = false,
-    val sentenceStart: Boolean = true,
-    val contextWord: String? = null,
+    val selectedCategory: String? = null,
     val speech: SpeechState = SpeechState.Preparing,
 ) {
-    val hasText: Boolean get() = text.isNotBlank()
-    val wordCount: Int get() = TextComposer.wordCount(text)
+    val hasText: Boolean get() = phrase.isNotEmpty()
+    val spokenText: String get() = phrase.joinToString(" ") { it.text }.capitalizeFirst()
+    val contextWord: String? get() = phrase.lastOrNull()?.text
 }
 
 class WriterViewModel(
@@ -63,52 +61,46 @@ class WriterViewModel(
         refreshSuggestions()
     }
 
-    fun pick(choice: WordChoice) = addText(choice.text)
+    fun pick(choice: WordChoice) = updatePhrase(state.phrase + choice)
 
-    fun addText(value: String) = updateText(TextComposer.appendWord(state.text, value), clearInput = true)
+    fun pickText(value: String) {
+        val clean = value.trim().lowercase().replace(Regex("""\s+"""), " ")
+        if (clean.isNotEmpty()) pick(choiceFor(clean))
+    }
 
     fun onInputChange(value: String) {
         when {
             value.isBlank() -> state = state.copy(input = "")
-            value.endsWith(' ') -> commitInput(value)
-            else -> state = state.copy(input = value)
+            value.endsWith(' ') -> return pickText(value)
+            else -> state = state.copy(input = value, selectedCategory = null)
         }
         refreshSuggestions()
     }
 
-    fun submitInput() = commitInput(state.input)
+    fun submitInput() = pickText(state.input)
 
-    fun punctuate(mark: String) = updateText(TextComposer.appendPunctuation(state.text, mark))
+    fun selectCategory(id: String?) {
+        state = state.copy(selectedCategory = id)
+    }
 
-    fun undo() = updateText(TextComposer.removeLastToken(state.text))
+    fun undo() = updatePhrase(state.phrase.dropLast(1))
 
-    fun clear(): String {
-        val previous = state.text
+    fun removeAt(index: Int) = updatePhrase(state.phrase.filterIndexed { i, _ -> i != index })
+
+    fun clear(): List<WordChoice> {
+        val previous = state.phrase
         speaker.stop()
-        updateText("", clearInput = true)
+        updatePhrase(emptyList())
         return previous
     }
 
-    fun restore(text: String) = updateText(text)
-
-    fun startEditing() {
-        state = state.copy(isEditing = true)
-    }
-
-    fun onTextEdited(text: String) {
-        state = state.copy(text = text)
-    }
-
-    fun finishEditing() {
-        state = state.copy(isEditing = false, text = state.text.trimEnd(' ', '\t'))
-        refreshSuggestions()
-    }
+    fun restore(phrase: List<WordChoice>) = updatePhrase(phrase)
 
     fun toggleSpeech(): SpeechState {
         val speech = speaker.state.value
         when (speech) {
             SpeechState.Speaking -> speaker.stop()
-            SpeechState.Ready -> if (state.hasText) speaker.speak(state.text)
+            SpeechState.Ready -> if (state.hasText) speaker.speak(state.spokenText)
             else -> Unit
         }
         return speech
@@ -118,43 +110,22 @@ class WriterViewModel(
         speaker.release()
     }
 
-    private fun commitInput(raw: String) {
-        if (raw.isBlank()) {
-            state = state.copy(input = "")
-            return
-        }
-        updateText(TextComposer.appendWord(state.text, raw), clearInput = true)
-    }
+    private fun choiceFor(word: String) = WordChoice(word, vocabulary.emojiFor(word), vocabulary.categoryOf(word))
 
-    private fun updateText(text: String, clearInput: Boolean = false) {
-        state = state.copy(
-            text = text,
-            input = if (clearInput) "" else state.input,
-            isEditing = false,
-        )
+    private fun updatePhrase(phrase: List<WordChoice>) {
+        state = state.copy(phrase = phrase, input = "", selectedCategory = null)
         refreshSuggestions()
     }
 
     private fun refreshSuggestions() {
-        val text = state.text
+        val context = state.phrase.flatMap { Tokenizer.tokenize(it.text) }
         val prefix = state.input.trim()
         suggestionJob?.cancel()
         suggestionJob = viewModelScope.launch {
-            val context = TextComposer.contextTokens(text)
-            val sentenceStart = TextComposer.isSentenceStart(text)
             val choices = withContext(Dispatchers.Default) {
-                engine.suggest(SuggestionRequest(context = context, prefix = prefix)).map {
-                    WordChoice(
-                        text = if (sentenceStart) it.word.capitalizeFirst() else it.word,
-                        emoji = vocabulary.emojiFor(it.word),
-                    )
-                }
+                engine.suggest(SuggestionRequest(context = context, prefix = prefix)).map { choiceFor(it.word) }
             }
-            state = state.copy(
-                suggestions = choices,
-                sentenceStart = sentenceStart,
-                contextWord = context.lastOrNull(Tokenizer::isWord),
-            )
+            state = state.copy(suggestions = choices)
         }
     }
 

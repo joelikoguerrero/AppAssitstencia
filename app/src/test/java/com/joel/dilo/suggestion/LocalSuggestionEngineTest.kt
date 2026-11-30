@@ -28,33 +28,56 @@ class LocalSuggestionEngineTest {
     }
 
     @Test
-    fun alwaysReturnsTenWordsWithoutPunctuation() {
+    fun alwaysReturnsFullBoardWithoutPunctuation() {
         listOf("", "Quiero", "Quiero ir", "Tengo hambre,", "Palabrainventada", "Mi abuela").forEach { text ->
             val words = suggest(text)
-            assertEquals(text, 10, words.size)
+            assertEquals(text, SuggestionRequest.DEFAULT_LIMIT, words.size)
             assertEquals(text, words.size, words.distinct().size)
             assertTrue(text, words.all(Tokenizer::isWord))
         }
     }
 
     @Test
-    fun sentenceStartMatchesClientExample() {
-        assertSuggests("", listOf("hola", "quiero", "necesito", "tengo", "estoy", "voy", "me", "no", "sí", "gracias"))
+    fun neverSuggestsFillerWords() {
+        listOf("", "Quiero", "Quiero ir", "Tengo", "Estoy", "Necesito ir al", "Voy a la").forEach { text ->
+            val words = suggest(text)
+            assertTrue("Relleno tras «$text»: $words", words.none(Lexicon::isFiller))
+        }
+    }
+
+    @Test
+    fun everyCorpusWordHasEmoji() {
+        val missing = File("src/main/assets/corpus.txt").readLines(Charsets.UTF_8)
+            .filterNot { it.startsWith("#") }
+            .flatMap(Tokenizer::tokenize)
+            .filter { Tokenizer.isWord(it) && !Lexicon.isFiller(it) && vocabulary.emojiFor(it) == null }
+            .distinct()
+        assertTrue("Sin emoji: $missing", missing.isEmpty())
+    }
+
+    @Test
+    fun sentenceStartOffersCoreWords() {
+        assertSuggests("", listOf("hola", "quiero", "necesito", "tengo", "estoy", "voy", "no", "sí", "duele", "puedo"), minimum = 8)
     }
 
     @Test
     fun afterQuieroComesActions() {
-        assertSuggests("Quiero", listOf("comer", "beber", "ir", "dormir", "comprar", "jugar", "hablar", "descansar", "salir", "volver"), minimum = 9)
+        assertSuggests("Quiero", listOf("comer", "beber", "ir", "dormir", "jugar", "hablar", "ver", "salir", "agua", "más"), minimum = 9)
     }
 
     @Test
-    fun afterIrComesDestinations() {
-        assertSuggests("Quiero ir", listOf("a", "al", "contigo", "solo", "ahora"))
+    fun afterIrComesPlacesDirectly() {
+        assertSuggests("Quiero ir", listOf("casa", "baño", "parque", "colegio", "médico", "tienda"))
+    }
+
+    @Test
+    fun articlesInContextAreIgnored() {
+        assertEquals(suggest("Quiero ir"), suggest("Quiero ir a la"))
     }
 
     @Test
     fun afterTengoComesSensations() {
-        assertSuggests("Tengo", listOf("hambre", "sed", "sueño", "frío", "calor", "dolor", "miedo", "tiempo", "que", "una"), minimum = 9)
+        assertSuggests("Tengo", listOf("hambre", "sed", "sueño", "frío", "calor", "dolor", "miedo"))
     }
 
     @Test
@@ -69,25 +92,20 @@ class LocalSuggestionEngineTest {
     }
 
     @Test
-    fun exampleSentenceCanBeBuiltFromSuggestions() {
-        listOf("Quiero ir a comprar comida.", "Quiero beber agua.", "Tengo dolor de cabeza.").forEach { target ->
+    fun keywordSentencesCanBeBuiltFromSuggestions() {
+        listOf("quiero ir casa", "quiero beber agua", "tengo dolor cabeza", "duele barriga", "necesito ayuda").forEach { target ->
             var text = ""
-            Tokenizer.tokenize(target).forEach { token ->
-                text = if (Tokenizer.isWord(token)) {
-                    val words = suggest(text)
-                    assertTrue("«$token» tras «$text»: $words", token in words)
-                    TextComposer.appendWord(text, token)
-                } else {
-                    TextComposer.appendPunctuation(text, token)
-                }
+            target.split(" ").forEach { word ->
+                val words = suggest(text)
+                assertTrue("«$word» tras «$text»: $words", word in words)
+                text = "$text $word".trim()
             }
-            assertEquals(target, text)
         }
     }
 
     @Test
     fun prefixFiltersIgnoringAccents() {
-        assertEquals("comida", suggest("Quiero ir a comprar", "com").first())
+        assertEquals("comida", suggest("Quiero comprar", "com").first())
         assertTrue(suggest("", "manan").contains("mañana"))
     }
 }

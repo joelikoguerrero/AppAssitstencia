@@ -1,5 +1,6 @@
 package com.joel.dilo.vocabulary
 
+import com.joel.dilo.suggestion.Lexicon
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -12,15 +13,23 @@ class VocabularyRepositoryTest {
     @Test
     fun loadsEveryCategoryWithWords() {
         val ids = repository.categories.map { it.id }
-        assertTrue(ids.containsAll(listOf("personas", "necesidades", "comida", "emociones", "acciones", "lugares", "tiempo", "frases")))
-        assertTrue(repository.categories.all { it.entries.isNotEmpty() && it.name.isNotBlank() })
+        assertTrue(ids.containsAll(listOf("social", "personas", "acciones", "sentir", "cuerpo", "comida", "cosas", "lugares", "tiempo", "preguntas")))
+        assertTrue(repository.categories.all { it.entries.isNotEmpty() && it.name.isNotBlank() && it.emoji.isNotBlank() })
     }
 
     @Test
-    fun keepsMultiWordExpressionsAndEmoji() {
-        val phrases = repository.categories.first { it.id == "frases" }.entries.map { it.text }
-        assertTrue(phrases.contains("quiero decir algo"))
+    fun everyWordHasEmojiAndNoFillers() {
+        val entries = repository.categories.flatMap { it.entries }
+        assertTrue(entries.filter { it.emoji == null }.toString(), entries.all { it.emoji != null })
+        assertTrue(entries.none { Lexicon.isFiller(it.text) })
+    }
+
+    @Test
+    fun keepsMultiWordExpressionsAndCategory() {
+        val social = repository.categories.first { it.id == "social" }.entries.map { it.text }
+        assertTrue(social.contains("por favor"))
         assertEquals("💧", repository.emojiFor("Agua"))
+        assertEquals("comida", repository.categoryOf("agua"))
         assertTrue("no entiendo" !in repository.singleWords)
     }
 

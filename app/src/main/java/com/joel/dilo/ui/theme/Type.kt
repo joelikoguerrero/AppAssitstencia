@@ -33,3 +33,10 @@ val TileTextStyle = TextStyle(
     fontSize = 20.sp,
     lineHeight = 24.sp,
 )
+
+val PictoLabelStyle = TextStyle(
+    fontFamily = Sans,
+    fontWeight = FontWeight.Bold,
+    fontSize = 17.sp,
+    lineHeight = 20.sp,
+)

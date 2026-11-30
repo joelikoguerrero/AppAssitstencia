@@ -1,53 +1,104 @@
-# Vocabulario por categorías.
+# Vocabulario por categorías. Cada palabra es un botón con su emoji.
 # Categoría:  @id | Nombre visible | emoji
-# Palabra:    texto | emoji (opcional). El texto puede ser una expresión de varias palabras.
+# Palabra:    texto | emoji. El texto puede ser una expresión corta ("por favor").
+# Solo palabras con significado: nada de artículos, preposiciones ni conjunciones.
 
-@frases | Frases útiles | 💬
-sí | ✅
-no | ❌
+@social | Social | 💬
 hola | 👋
 adiós | 👋
+sí | ✅
+no | ❌
 gracias | 🙏
-por favor | 🙏
+por favor | 🥺
 perdón | 😔
-no entiendo | 🤷
-ayúdame | 🆘
+vale | 👌
 espera | ✋
 otra vez | 🔁
-quiero decir algo | 💬
+me gusta | 😍
+no me gusta | 🙅
+te quiero | ❤️
+no entiendo | 😕
+no sé | 🤷
+buenos días | 🌞
+buenas noches | 🌜
 
 @personas | Personas | 👨‍👩‍👧
 yo | 🙋
 tú | 👉
 mamá | 👩
 papá | 👨
-madre | 👩
-padre | 👨
 hermano | 👦
 hermana | 👧
 abuelo | 👴
 abuela | 👵
-amigo | 🧑
+amigo | 🧒
 familia | 👨‍👩‍👧
 profesor | 🧑‍🏫
 médico | 🧑‍⚕️
+bebé | 👶
 
-@necesidades | Necesidades | 🙋
-comer | 🍽️
+@acciones | Acciones | 🏃
+quiero | 🤲
+necesito | ❗
+tengo | 👐
+estoy | 🧍
+puedo | 💪
+voy | 🚶
+vamos | 👣
+duele | 🤕
+ir | ➡️
+comer | 🍴
 beber | 🥤
 dormir | 😴
 descansar | 🛋️
-baño | 🚻
+jugar | ⚽
+hablar | 🗣️
+ver | 👀
+escuchar | 👂
+leer | 📖
+pintar | 🎨
+salir | 🚪
+volver | ↩️
+llamar | 📞
+comprar | 🛒
+ayudar | 🤝
+lavar | 🧼
+parar | 🛑
+
+@sentir | Sentir | 😊
+bien | 👍
+mal | 👎
+feliz | 😄
+contento | 😊
+triste | 😢
+enfadado | 😠
+cansado | 😩
+asustado | 😨
+nervioso | 😬
+tranquilo | 😌
+aburrido | 🥱
+enfermo | 🤒
+solo | 👤
 hambre | 😋
-sed | 💧
+sed | 👅
 sueño | 💤
-dolor | 🤕
 frío | 🥶
 calor | 🥵
-ayuda | 🆘
-medicina | 💊
+dolor | 🤕
+miedo | 😱
 
-@comida | Comida y bebida | 🍎
+@cuerpo | Cuerpo | 💪
+cabeza | 🧠
+barriga | 😖
+boca | 👄
+ojos | 👁️
+oído | 👂
+diente | 🦷
+mano | ✋
+pie | 🦶
+espalda | 🔙
+
+@comida | Comida | 🍎
 agua | 💧
 comida | 🍽️
 pan | 🍞
@@ -60,58 +111,64 @@ pasta | 🍝
 carne | 🍗
 pescado | 🐟
 sopa | 🥣
+huevo | 🥚
+helado | 🍦
+chocolate | 🍫
 café | ☕
 
-@emociones | Emociones | 😊
-feliz | 😄
-contento | 😊
-triste | 😢
-enfadado | 😠
-cansado | 😩
-asustado | 😨
-nervioso | 😬
-tranquilo | 😌
-enfermo | 🤒
-aburrido | 🥱
-bien | 👍
-mal | 👎
-
-@acciones | Acciones | 🏃
-quiero | 🙏
-necesito | ❗
-tengo | ✋
-estoy | 🙂
-voy | 🚶
-ir | 🚶
-venir | 👈
-hacer | 🛠️
-comprar | 🛒
-jugar | ⚽
-hablar | 🗣️
-esperar | ⏳
-ayudar | 🤝
-ver | 👀
-salir | 🚪
-volver | ↩️
-llamar | 📞
+@cosas | Cosas | 🧸
+ayuda | 🆘
+medicina | 💊
+gafas | 👓
+manta | 🧣
+ducha | 🚿
+ropa | 👕
+música | 🎵
+televisión | 📺
+móvil | 📱
+juguete | 🧸
+pelota | 🏀
+libro | 📚
+silencio | 🤫
+perro | 🐶
+gato | 🐱
 
 @lugares | Lugares | 📍
 casa | 🏠
+baño | 🚻
+cama | 🛏️
+cocina | 🍳
 colegio | 🏫
 trabajo | 💼
-hospital | 🏥
 parque | 🌳
-tienda | 🏪
-restaurante | 🍴
 calle | 🛣️
+tienda | 🏪
+hospital | 🏥
+playa | 🏖️
+coche | 🚗
 
 @tiempo | Tiempo | 🕒
+ahora | ⏱️
+ya | ✔️
 hoy | 📅
 mañana | 🌅
 ayer | ⏪
-ahora | ⏱️
 después | ⏩
 antes | ⏮️
 pronto | 🔜
-tarde | 🌇
 noche | 🌙
+hora | 🕒
+
+@preguntas | Preguntas | ❓
+qué | ❓
+dónde | 📍
+cuándo | ⏰
+quién | 🧐
+cómo | 🤔
+por qué | ❔
+más | ➕
+mucho | 🔝
+poco | 🤏
+aquí | 👇
+nada | 🚫
+contigo | 🫂

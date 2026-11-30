@@ -1,256 +1,194 @@
-# Frases de la vida diaria. Una o varias frases por línea; las líneas con # se ignoran.
-# El orden y la repetición influyen en las sugerencias: cuanto más aparece una secuencia, antes se propone.
+# Frases en estilo telegráfico: solo palabras con significado, como habla la app.
+# Una frase por línea; las líneas con # se ignoran. Artículos y preposiciones se descartan solos.
+# Cuanto más aparece una secuencia, antes se propone.
 
-# Querer
+# Empezar
+Hola.
+Hola mamá.
+Hola papá.
+Hola amigo.
+Yo quiero.
+Yo quiero comer.
+Yo quiero agua.
+Yo necesito ayuda.
+Yo estoy bien.
+Yo tengo hambre.
+
+
+# Quiero
 Quiero comer.
 Quiero comer ahora.
 Quiero comer pasta.
+Quiero comer fruta.
+Quiero comer pan.
+Quiero beber.
 Quiero beber agua.
-Quiero beber agua, por favor.
+Quiero beber leche.
 Quiero beber zumo.
-Quiero ir a casa.
-Quiero ir al baño.
-Quiero ir al médico.
-Quiero ir al parque.
-Quiero ir al colegio.
-Quiero ir a comprar comida.
-Quiero ir a comprar pan.
-Quiero ir a la tienda.
-Quiero ir contigo.
-Quiero ir solo.
-Quiero ir ahora.
+Quiero agua.
+Quiero ir.
+Quiero ir casa.
+Quiero ir baño.
+Quiero ir parque.
+Quiero ir colegio.
+Quiero ir médico.
+Quiero ir tienda.
+Quiero ir calle.
+Quiero ir playa.
+Quiero ir cama.
 Quiero dormir.
-Quiero dormir un poco.
-Quiero dormir la siesta.
-Quiero comprar comida.
-Quiero comprar ropa.
-Quiero comprar pan.
-Quiero jugar contigo.
-Quiero jugar en el parque.
-Quiero jugar un rato.
-Quiero hablar contigo.
-Quiero hablar con mi madre.
-Quiero hablar con el médico.
+Quiero dormir ahora.
 Quiero descansar.
-Quiero descansar un rato.
-Quiero descansar en casa.
-Quiero salir a la calle.
-Quiero salir un rato.
-Quiero salir con mis amigos.
-Quiero volver a casa.
-Quiero volver mañana.
-Quiero volver pronto.
-Quiero ver la televisión.
-Quiero un vaso de agua.
-Quiero estar solo.
-Quiero decir algo.
-Quiero ver a mi familia.
-Quiero llamar a mi padre.
+Quiero jugar.
+Quiero jugar parque.
+Quiero jugar pelota.
+Quiero jugar contigo.
+Quiero hablar.
+Quiero hablar mamá.
+Quiero hablar contigo.
+Quiero ver televisión.
+Quiero ver mamá.
+Quiero ver familia.
+Quiero salir.
+Quiero salir calle.
+Quiero volver casa.
+Quiero comprar comida.
+Quiero comprar pan.
+Quiero llamar mamá.
+Quiero llamar papá.
+Quiero escuchar música.
+Quiero leer libro.
+Quiero pintar.
+Quiero música.
+Quiero más.
+Quiero más agua.
+Quiero chocolate.
+Quiero helado.
+Quiero manta.
+Quiero ducha.
 
-# Tener
+# Necesito
+Necesito ayuda.
+Necesito ayuda ahora.
+Necesito ir baño.
+Necesito baño.
+Necesito medicina.
+Necesito médico.
+Necesito agua.
+Necesito descansar.
+Necesito dormir.
+Necesito gafas.
+Necesito comer.
+Necesito hablar.
+Necesito silencio.
+
+# Tengo
 Tengo hambre.
 Tengo hambre, quiero comer.
 Tengo sed.
-Tengo sed, quiero beber agua.
+Tengo sed, quiero agua.
 Tengo sueño.
 Tengo sueño, quiero dormir.
 Tengo frío.
-Tengo frío, quiero una manta.
+Tengo frío, quiero manta.
 Tengo calor.
-Tengo calor, quiero agua.
-Tengo dolor de cabeza.
-Tengo dolor de barriga.
+Tengo dolor.
+Tengo dolor cabeza.
+Tengo dolor barriga.
+Tengo dolor diente.
 Tengo miedo.
-Tengo miedo de estar solo.
-Tengo tiempo.
-Tengo tiempo para jugar.
-Tengo que ir al baño.
-Tengo que ir al médico.
-Tengo una pregunta.
-Tengo una idea.
-Tengo mucho frío.
 
-# Estar
+# Estoy
 Estoy bien.
-Estoy bien, gracias.
 Estoy mal.
 Estoy mal, necesito ayuda.
 Estoy cansado.
 Estoy cansado, quiero descansar.
-Estoy cansada.
 Estoy feliz.
-Estoy feliz contigo.
-Estoy triste.
-Estoy triste, quiero hablar.
-Estoy enfermo.
-Estoy enfermo, quiero ir al médico.
-Estoy enferma.
 Estoy contento.
-Estoy contento de verte.
-Estoy contenta.
+Estoy triste.
 Estoy enfadado.
-Estoy enfadado contigo.
-Estoy enfadada.
+Estoy enfermo.
+Estoy enfermo, necesito médico.
 Estoy nervioso.
-Estoy tranquilo.
 Estoy asustado.
+Estoy tranquilo.
+Estoy aburrido.
+Estoy aburrido, quiero jugar.
 Estoy aquí.
-Estoy aquí contigo.
 Estoy solo.
-Estoy solo en casa.
-Estoy en casa.
 
-# Necesitar
-Necesito ayuda.
-Necesito ayuda, por favor.
-Necesito ir al baño.
-Necesito ir al médico.
-Necesito ir al hospital.
-Necesito agua.
-Necesito descansar.
-Necesito dormir.
-Necesito comer algo.
-Necesito hablar contigo.
-Necesito una medicina.
-Necesito mis gafas.
-Necesito un momento.
-Necesito tu ayuda.
-Necesito salir.
-Necesito beber agua.
+# Duele
+Duele cabeza.
+Duele barriga.
+Duele mucho.
+Duele aquí.
+Duele diente.
+Duele espalda.
+Duele pie.
+Duele mano.
 
-# Ir
-Voy a casa.
-Voy al baño.
-Voy al colegio.
-Voy al médico.
-Voy al parque.
-Voy al trabajo.
-Voy a comer.
-Voy a dormir.
-Voy contigo.
-Voy a la tienda.
-Voy a comprar comida.
+# Voy y vamos
+Voy casa.
+Voy baño.
+Voy colegio.
+Voy parque.
+Voy trabajo.
+Voy dormir.
+Vamos casa.
+Vamos parque.
+Vamos playa.
+Vamos coche.
+Vamos ahora.
 
-# Me
-Me duele la cabeza.
-Me duele la barriga.
-Me duele aquí.
-Me duele mucho.
-Me gusta.
-Me gusta mucho.
-Me gusta jugar.
-Me gusta la música.
-Me encuentro mal.
-Me encuentro bien.
-Me siento triste.
-Me siento cansado.
-Me siento bien.
-Me voy a casa.
-
-# No
+# No y sí
 No quiero.
 No quiero comer.
 No quiero ir.
-No me gusta.
-No me encuentro bien.
-No entiendo.
-No entiendo nada.
+No quiero dormir.
 No puedo.
 No puedo hablar.
-No sé.
-No tengo hambre.
-No estoy bien.
 No, gracias.
-No me duele.
-
-# Sí
-Sí, por favor.
+No ahora.
+No más.
 Sí, quiero.
 Sí, gracias.
-Sí, estoy bien.
-Sí, me gusta.
 Sí, vamos.
+Sí, más.
 
-# Saludos y cortesía
-Hola.
-Hola, buenos días.
-Hola, buenas tardes.
-Hola, estoy bien.
-Hola, quiero hablar contigo.
-Hola, cómo estás?
-Hola, mamá.
-Gracias.
-Gracias por todo.
-Gracias por tu ayuda.
-Gracias, estoy bien.
-Gracias, adiós.
-Gracias por esperar.
-Buenos días.
-Buenas tardes.
-Buenas noches.
-Adiós, hasta mañana.
-Adiós.
-Hasta mañana.
-Hasta luego.
-Perdón, no entiendo.
-Perdón.
-Por favor, espera.
-Por favor, ayúdame.
-Lo siento.
-
-# Peticiones
-Puedes ayudarme?
-Puedes repetir?
-Puedes esperar un momento?
-Puedes hablar más despacio?
-Ayúdame, por favor.
-Ayúdame a levantarme.
-Dame agua, por favor.
-Dame la mano.
-Llama a mi madre.
-Llama al médico.
-Espera un momento.
-Espera, por favor.
-Ven aquí.
-Ven conmigo.
-Puedo ir al baño?
+# Puedo
+Puedo ir baño?
 Puedo jugar?
+Puedo comer?
+Puedo salir?
+Puedo ver televisión?
+
+# Social
+Gracias.
+Gracias mamá.
+Adiós.
+Adiós mamá.
+Perdón.
+Espera.
+Ayuda.
 
 # Preguntas
-Tienes hambre?
-Tienes frío?
-Estás bien?
-Estás cansado?
-Qué hora es?
-Dónde está mi madre?
-Dónde está el baño?
-Cuándo volvemos a casa?
+Dónde mamá?
+Dónde papá?
+Dónde baño?
+Cuándo comer?
+Cuándo casa?
+Qué hora?
+Qué comer?
 
 # Tiempo
-Hoy estoy cansado.
-Hoy quiero ir al parque.
-Hoy tengo médico.
-Mañana voy al colegio.
-Mañana quiero ir al parque.
-Ayer fui al médico.
-Ayer estuve en casa de mi abuela.
-Ahora quiero descansar.
-Ahora no.
-Después quiero jugar.
-Después vamos a casa.
-
-# Personas y lugares
-Mi madre está en casa.
-Mi padre está en el trabajo.
-Mi hermano quiere jugar.
-Mi amigo viene hoy.
-Vamos a casa.
-Vamos al parque.
-Vamos al restaurante.
-Te quiero.
-Te quiero mucho.
-Hace frío.
-Hace calor.
-El agua está fría.
-La comida está muy rica.
-Es la hora de comer.
+Hoy parque.
+Hoy colegio.
+Hoy médico.
+Mañana colegio.
+Mañana parque.
+Ahora comer.
+Ahora dormir.
+Después jugar.
+Después casa.
+Ayer médico.

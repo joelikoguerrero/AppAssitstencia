@@ -10,7 +10,7 @@ data class SuggestionRequest(
     val limit: Int = DEFAULT_LIMIT,
 ) {
     companion object {
-        const val DEFAULT_LIMIT = 10
+        const val DEFAULT_LIMIT = 12
     }
 }
 

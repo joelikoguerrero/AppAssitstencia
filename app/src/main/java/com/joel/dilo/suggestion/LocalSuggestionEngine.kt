@@ -10,7 +10,7 @@ class LocalSuggestionEngine(
     extraWords: () -> Collection<String> = { emptyList() },
 ) : SuggestionEngine {
 
-    private val model by lazy { NGramModel.build(corpus.lines(), extraWords()) }
+    private val model by lazy { NGramModel.build(corpus.lines(), extraWords(), Lexicon::isFiller) }
 
     override suspend fun suggest(request: SuggestionRequest): List<Suggestion> =
         withContext(Dispatchers.Default) {
@@ -18,15 +18,16 @@ class LocalSuggestionEngine(
         }
 
     private fun rank(request: SuggestionRequest): List<String> {
-        val history = listOf(NGramModel.START, NGramModel.START) + request.context
+        val context = request.context.filterNot(Lexicon::isFiller)
+        val history = listOf(NGramModel.START, NGramModel.START) + context
         val beforePrevious = history[history.size - 2]
         val previous = history.last()
-        val recent = request.context.takeLast(RECENT_WINDOW).toSet()
+        val recent = context.takeLast(RECENT_WINDOW).toSet()
         val prefix = Tokenizer.normalize(request.prefix.trim())
         val scores = HashMap<String, Double>()
 
         fun offer(word: String, score: Double) {
-            if (!Tokenizer.isWord(word) || word == previous) return
+            if (!Tokenizer.isWord(word) || Lexicon.isFiller(word) || word == previous) return
             if (prefix.isNotEmpty() && !Tokenizer.normalize(word).startsWith(prefix)) return
             val adjusted = if (word in recent) score * REPEAT_PENALTY else score
             scores.merge(word, adjusted, ::maxOf)

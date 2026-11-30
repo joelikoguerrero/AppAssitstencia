@@ -1,6 +1,11 @@
 package com.joel.dilo.suggestion
 
 object Lexicon {
+    private val fillers = setOf(
+        "el", "la", "los", "las", "lo", "un", "una", "unos", "unas", "de", "del", "al", "a", "en",
+        "con", "sin", "para", "por", "y", "e", "o", "ni", "que", "se", "me", "te", "le", "nos", "les",
+        "mi", "mis", "tu", "tus", "su", "sus", "este", "esta", "esto", "eso", "hasta", "desde", "pero",
+    )
     private val links = setOf(
         "el", "la", "los", "las", "lo", "un", "una", "unos", "unas", "de", "del", "al", "a", "en",
         "con", "sin", "para", "por", "y", "e", "o", "ni", "que", "qué", "se", "me", "te", "le", "nos",
@@ -24,7 +29,10 @@ object Lexicon {
     private val adjectiveEndings = listOf("ado", "ada", "ido", "ida", "oso", "osa")
     private val infinitiveEndings = listOf("ar", "er", "ir")
 
+    fun isFiller(word: String): Boolean = word in fillers
+
     fun kindOf(word: String): WordKind = when {
+        word in fillers -> WordKind.LINK
         word in links -> WordKind.LINK
         word in nouns -> WordKind.NOUN
         word in verbs -> WordKind.VERB

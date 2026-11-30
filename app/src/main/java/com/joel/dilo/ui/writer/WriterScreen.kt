@@ -1,7 +1,5 @@
 package com.joel.dilo.ui.writer
 
-import android.content.ClipData
-import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -24,10 +22,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -37,17 +32,11 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -60,27 +49,20 @@ import kotlinx.coroutines.launch
 
 class WriterActions(
     val onPick: (WordChoice) -> Unit,
+    val onRemove: (Int) -> Unit,
+    val onSelectCategory: (String?) -> Unit,
     val onInputChange: (String) -> Unit,
     val onSubmitInput: () -> Unit,
-    val onPunctuation: (String) -> Unit,
     val onUndo: () -> Unit,
     val onClear: () -> Unit,
-    val onCopy: () -> Unit,
     val onSpeak: () -> Unit,
-    val onOpenCategories: () -> Unit,
-    val onStartEditing: () -> Unit,
-    val onTextEdited: (String) -> Unit,
-    val onFinishEditing: () -> Unit,
 )
 
 @Composable
 fun WriterRoute(viewModel: WriterViewModel = viewModel(factory = WriterViewModel.Factory)) {
-    val state = viewModel.state
     val context = LocalContext.current
-    val clipboard = LocalClipboard.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    var showCategories by rememberSaveable { mutableStateOf(false) }
 
     fun notify(message: String, action: String? = null, onAction: () -> Unit = {}) {
         scope.launch {
@@ -93,19 +75,14 @@ fun WriterRoute(viewModel: WriterViewModel = viewModel(factory = WriterViewModel
     val actions = remember(viewModel) {
         WriterActions(
             onPick = viewModel::pick,
+            onRemove = viewModel::removeAt,
+            onSelectCategory = viewModel::selectCategory,
             onInputChange = viewModel::onInputChange,
             onSubmitInput = viewModel::submitInput,
-            onPunctuation = viewModel::punctuate,
             onUndo = viewModel::undo,
             onClear = {
                 val previous = viewModel.clear()
                 notify(context.getString(R.string.cleared), context.getString(R.string.restore)) { viewModel.restore(previous) }
-            },
-            onCopy = {
-                scope.launch {
-                    clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(context.getString(R.string.app_name), viewModel.state.text)))
-                }
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) notify(context.getString(R.string.copied))
             },
             onSpeak = {
                 if (!viewModel.state.hasText && viewModel.state.speech != SpeechState.Speaking) {
@@ -122,23 +99,10 @@ fun WriterRoute(viewModel: WriterViewModel = viewModel(factory = WriterViewModel
                     }
                 }
             },
-            onOpenCategories = { showCategories = true },
-            onStartEditing = viewModel::startEditing,
-            onTextEdited = viewModel::onTextEdited,
-            onFinishEditing = viewModel::finishEditing,
         )
     }
 
-    WriterScreen(state = state, actions = actions, snackbarHostState = snackbar)
-
-    if (showCategories) {
-        CategorySheet(
-            categories = state.categories,
-            phrase = state.text,
-            onPick = viewModel::addText,
-            onDismiss = { showCategories = false },
-        )
-    }
+    WriterScreen(state = viewModel.state, actions = actions, snackbarHostState = snackbar)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -155,11 +119,8 @@ fun WriterScreen(state: WriterUiState, actions: WriterActions, snackbarHostState
                 .consumeWindowInsets(padding)
                 .imePadding(),
         ) {
-            if (maxWidth >= 720.dp) {
-                WideLayout(state, actions)
-            } else {
-                CompactLayout(state, actions, typing = WindowInsets.isImeVisible && !state.isEditing)
-            }
+            val typing = WindowInsets.isImeVisible
+            if (maxWidth >= 720.dp) WideLayout(state, actions) else CompactLayout(state, actions, typing)
         }
     }
 }
@@ -178,27 +139,12 @@ private fun CompactLayout(state: WriterUiState, actions: WriterActions, typing: 
         ) {
             Header(Modifier.padding(top = 8.dp, bottom = 12.dp))
         }
-        Column(
-            Modifier
-                .weight(1f)
-                .then(if (typing) Modifier.verticalScroll(rememberScrollState()) else Modifier),
-        ) {
-            if (typing) Spacer(Modifier.height(12.dp))
-            PhraseCard(
-                state = state,
-                actions = actions,
-                compact = typing,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(if (typing) Modifier.height(120.dp) else Modifier.weight(1f))
-                    .padding(bottom = if (state.isEditing) 16.dp else 0.dp),
-            )
-            if (!state.isEditing) {
-                Spacer(Modifier.height(14.dp))
-                SuggestionPanel(state, actions.onPick)
-            }
-        }
-        if (!state.isEditing) BottomControls(state, actions)
+        PhraseCard(state, actions, Modifier.fillMaxWidth())
+        Spacer(Modifier.height(16.dp))
+        SuggestionPanel(state, actions.onPick, actions.onSelectCategory, Modifier.weight(1f))
+        Spacer(Modifier.height(8.dp))
+        WordInput(state.input, actions.onInputChange, actions.onSubmitInput, Modifier.fillMaxWidth())
+        Spacer(Modifier.height(12.dp))
     }
 }
 
@@ -208,58 +154,24 @@ private fun WideLayout(state: WriterUiState, actions: WriterActions) {
         Modifier
             .fillMaxSize()
             .padding(horizontal = 32.dp),
-        horizontalArrangement = Arrangement.spacedBy(32.dp),
+        horizontalArrangement = Arrangement.spacedBy(28.dp),
     ) {
-        Column(Modifier.weight(1.1f)) {
+        Column(Modifier.weight(0.9f)) {
             Header(Modifier.padding(top = 20.dp, bottom = 20.dp))
-            PhraseCard(
-                state = state,
-                actions = actions,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-            )
-            Spacer(Modifier.height(16.dp))
-            ActionBar(
-                hasText = state.hasText,
-                speech = state.speech,
-                onCategories = actions.onOpenCategories,
-                onUndo = actions.onUndo,
-                onSpeak = actions.onSpeak,
-            )
+            PhraseCard(state, actions, Modifier.fillMaxWidth())
+            Spacer(Modifier.weight(1f))
+            WordInput(state.input, actions.onInputChange, actions.onSubmitInput, Modifier.fillMaxWidth())
             Spacer(Modifier.height(24.dp))
         }
-        Column(
-            Modifier
-                .weight(1f)
-                .widthIn(max = 560.dp)
-                .verticalScroll(rememberScrollState())
-                .padding(top = 84.dp, bottom = 24.dp),
-        ) {
-            SuggestionPanel(state, actions.onPick)
-            Spacer(Modifier.height(14.dp))
-            PunctuationBar(enabled = state.hasText, onPunctuation = actions.onPunctuation)
-            Spacer(Modifier.height(10.dp))
-            WordInput(state.input, actions.onInputChange, actions.onSubmitInput, Modifier.fillMaxWidth())
-        }
+        SuggestionPanel(
+            state = state,
+            onPick = actions.onPick,
+            onSelectCategory = actions.onSelectCategory,
+            modifier = Modifier
+                .weight(1.3f)
+                .padding(top = 24.dp),
+        )
     }
-}
-
-@Composable
-private fun BottomControls(state: WriterUiState, actions: WriterActions) {
-    Spacer(Modifier.height(12.dp))
-    PunctuationBar(enabled = state.hasText, onPunctuation = actions.onPunctuation)
-    Spacer(Modifier.height(10.dp))
-    WordInput(state.input, actions.onInputChange, actions.onSubmitInput, Modifier.fillMaxWidth())
-    Spacer(Modifier.height(10.dp))
-    ActionBar(
-        hasText = state.hasText,
-        speech = state.speech,
-        onCategories = actions.onOpenCategories,
-        onUndo = actions.onUndo,
-        onSpeak = actions.onSpeak,
-    )
-    Spacer(Modifier.height(12.dp))
 }
 
 @Composable

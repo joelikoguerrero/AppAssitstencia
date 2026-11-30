@@ -19,6 +19,14 @@ class VocabularyRepository(source: TextSource) {
         }
     }
 
+    private val categoryByWord: Map<String, String> by lazy {
+        buildMap {
+            categories.forEach { category ->
+                category.entries.forEach { putIfAbsent(it.text.lowercase(), category.id) }
+            }
+        }
+    }
+
     val singleWords: List<String> by lazy {
         categories.flatMap { it.entries }
             .map { it.text.lowercase() }
@@ -27,6 +35,8 @@ class VocabularyRepository(source: TextSource) {
     }
 
     fun emojiFor(word: String): String? = emojiByWord[word.lowercase()]
+
+    fun categoryOf(word: String): String? = categoryByWord[word.lowercase()]
 
     companion object {
         private const val SEPARATOR = "|"

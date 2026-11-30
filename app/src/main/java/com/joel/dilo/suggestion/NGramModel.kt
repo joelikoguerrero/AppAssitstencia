@@ -30,7 +30,11 @@ class NGramModel private constructor(
     companion object {
         const val START = "<s>"
 
-        fun build(lines: List<String>, extraWords: Collection<String> = emptyList()): NGramModel {
+        fun build(
+            lines: List<String>,
+            extraWords: Collection<String> = emptyList(),
+            skip: (String) -> Boolean = { false },
+        ): NGramModel {
             val unigrams = HashMap<String, Int>()
             val bigrams = HashMap<String, HashMap<String, Int>>()
             val trigrams = HashMap<Pair<String, String>, HashMap<String, Int>>()
@@ -41,7 +45,7 @@ class NGramModel private constructor(
                 .forEach { line ->
                     var beforePrevious = START
                     var previous = START
-                    Tokenizer.tokenize(line).forEach { token ->
+                    Tokenizer.tokenize(line).filterNot(skip).forEach { token ->
                         if (previous == START) unigrams.putIfAbsent(token, 0) else unigrams.increment(token)
                         bigrams.getOrPut(previous) { HashMap() }.increment(token)
                         trigrams.getOrPut(beforePrevious to previous) { HashMap() }.increment(token)

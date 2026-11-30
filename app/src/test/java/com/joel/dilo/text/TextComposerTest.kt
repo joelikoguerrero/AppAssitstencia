@@ -28,8 +28,8 @@ class TextComposerTest {
 
     @Test
     fun newLineCapitalizesNextWord() {
-        val text = TextComposer.appendWord(TextComposer.appendPunctuation("Casa.", TextComposer.NEW_LINE), "piso")
-        assertEquals("Casa.\nPiso", text)
+        val text = TextComposer.appendWord(TextComposer.appendPunctuation("Casa.", TextComposer.NEW_LINE), "parque")
+        assertEquals("Casa.\nParque", text)
     }
 
     @Test
@@ -47,7 +47,7 @@ class TextComposerTest {
 
     @Test
     fun contextStartsAfterLastSentence() {
-        assertEquals(listOf("piso", "con"), TextComposer.contextTokens("Casa con jardín. Piso con"))
+        assertEquals(listOf("parque", "con"), TextComposer.contextTokens("Casa con jardín. Parque con"))
         assertEquals(listOf("jardín", ","), TextComposer.contextTokens("Jardín,"))
         assertTrue(TextComposer.contextTokens("Casa.").isEmpty())
         assertFalse(TextComposer.isSentenceStart("Casa con"))

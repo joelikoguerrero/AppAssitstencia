@@ -1,38 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Dilo</string>
-    <string name="tagline">Comunicación asistida</string>
-    <string name="phrase_label">Tu frase</string>
-    <plurals name="word_count">
-        <item quantity="one">%d palabra</item>
-        <item quantity="other">%d palabras</item>
-    </plurals>
-    <string name="phrase_hint">Elige una palabra para empezar</string>
-    <string name="edit_text">Editar frase</string>
-    <string name="done">Listo</string>
-    <string name="undo">Deshacer</string>
-    <string name="clear">Borrar frase</string>
-    <string name="copy">Copiar frase</string>
-    <string name="copied">Frase copiada</string>
+    <string name="tagline">Habla con palabras</string>
+    <string name="phrase_hint">Toca los dibujos para hablar 👇</string>
+    <string name="remove_word">Quitar «%1$s»</string>
+    <string name="undo">Atrás</string>
+    <string name="clear">Borrar</string>
     <string name="cleared">Frase borrada</string>
     <string name="restore">Recuperar</string>
-    <string name="suggestions">Siguiente palabra</string>
-    <string name="context_start">para empezar</string>
-    <string name="context_after">después de «%1$s»</string>
-    <string name="context_prefix">que empiezan por «%1$s»</string>
-    <string name="no_matches">No hay sugerencias para «%1$s».\nPulsa ＋ para añadirla tal cual.</string>
+    <string name="suggestions">Siguiente</string>
+    <string name="no_matches">No tengo «%1$s».\nPulsa ＋ para añadirla igualmente.</string>
     <string name="input_hint">Escribir una palabra…</string>
     <string name="add_word">Añadir palabra</string>
-    <string name="categories">Categorías</string>
     <string name="speak">Hablar</string>
     <string name="stop">Parar</string>
     <string name="speak_preparing">La voz se está preparando. Inténtalo en un momento.</string>
     <string name="speak_no_engine">Este dispositivo no tiene un motor de voz. Instala uno en Ajustes › Accesibilidad › Texto a voz.</string>
     <string name="speak_no_voice">No hay ninguna voz instalada para este idioma. Descárgala en Ajustes › Accesibilidad › Texto a voz.</string>
     <string name="speak_empty">Primero elige alguna palabra.</string>
-    <string name="back">Volver a categorías</string>
-    <string name="comma">Coma</string>
-    <string name="period">Punto, terminar frase</string>
-    <string name="question">Signo de pregunta</string>
-    <string name="exclamation">Signo de exclamación</string>
 </resources>
