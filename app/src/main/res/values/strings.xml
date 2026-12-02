@@ -18,4 +18,17 @@
     <string name="speak_no_engine">Este dispositivo no tiene un motor de voz. Instala uno en Ajustes › Accesibilidad › Texto a voz.</string>
     <string name="speak_no_voice">No hay ninguna voz instalada para este idioma. Descárgala en Ajustes › Accesibilidad › Texto a voz.</string>
     <string name="speak_empty">Primero elige alguna palabra.</string>
+    <string name="history">Historial</string>
+    <string name="back">Volver</string>
+    <string name="history_empty">Aquí saldrán las frases que digas</string>
+    <string name="history_empty_hint">Toca una frase para volver a usarla o el altavoz para decirla otra vez.</string>
+    <string name="history_clear">Borrar historial</string>
+    <string name="history_clear_question">¿Borrar todas las frases del historial?</string>
+    <string name="history_clear_confirm">Borrar todo</string>
+    <string name="cancel">Cancelar</string>
+    <string name="history_speak">Decir «%1$s»</string>
+    <string name="history_use">Usar «%1$s»</string>
+    <string name="history_remove">Quitar del historial</string>
+    <string name="today">Hoy</string>
+    <string name="yesterday">Ayer</string>
 </resources>

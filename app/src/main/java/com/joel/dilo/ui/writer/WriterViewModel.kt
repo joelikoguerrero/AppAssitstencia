@@ -9,6 +9,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.joel.dilo.data.AssetTextSource
+import com.joel.dilo.history.FileHistoryStore
+import com.joel.dilo.history.HistoryEntry
+import com.joel.dilo.history.PhraseHistory
 import com.joel.dilo.speech.AndroidSpeaker
 import com.joel.dilo.speech.Speaker
 import com.joel.dilo.speech.SpeechState
@@ -20,11 +23,17 @@ import com.joel.dilo.text.Tokenizer
 import com.joel.dilo.vocabulary.Category
 import com.joel.dilo.vocabulary.VocabularyRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 data class WordChoice(val text: String, val emoji: String?, val category: String?)
+
+data class SavedPhrase(val entry: HistoryEntry, val words: List<WordChoice>) {
+    val text: String get() = entry.words.joinToString(" ").capitalizeFirst()
+}
 
 data class WriterUiState(
     val phrase: List<WordChoice> = emptyList(),
@@ -33,6 +42,7 @@ data class WriterUiState(
     val categories: List<Category> = emptyList(),
     val selectedCategory: String? = null,
     val speech: SpeechState = SpeechState.Preparing,
+    val history: List<SavedPhrase> = emptyList(),
 ) {
     val hasText: Boolean get() = phrase.isNotEmpty()
     val spokenText: String get() = phrase.joinToString(" ") { it.text }.capitalizeFirst()
@@ -43,6 +53,8 @@ class WriterViewModel(
     private val engine: SuggestionEngine,
     private val vocabulary: VocabularyRepository,
     private val speaker: Speaker,
+    private val history: PhraseHistory,
+    private val clock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
     var state by mutableStateOf(WriterUiState())
@@ -57,6 +69,8 @@ class WriterViewModel(
         viewModelScope.launch {
             val categories = withContext(Dispatchers.IO) { vocabulary.categories }
             state = state.copy(categories = categories)
+            val saved = withContext(historyDispatcher) { history.load() }
+            showHistory(saved)
         }
         refreshSuggestions()
     }
@@ -100,14 +114,47 @@ class WriterViewModel(
         val speech = speaker.state.value
         when (speech) {
             SpeechState.Speaking -> speaker.stop()
-            SpeechState.Ready -> if (state.hasText) speaker.speak(state.spokenText)
+            SpeechState.Ready -> if (state.hasText) {
+                speaker.speak(state.spokenText)
+                record(state.phrase.map { it.text })
+            }
             else -> Unit
         }
         return speech
     }
 
+    fun speakSaved(saved: SavedPhrase): SpeechState {
+        val speech = speaker.state.value
+        if (speech == SpeechState.Ready || speech == SpeechState.Speaking) {
+            speaker.speak(saved.text)
+            record(saved.entry.words)
+        }
+        return speech
+    }
+
+    fun useSaved(saved: SavedPhrase) = updatePhrase(saved.words)
+
+    fun removeSaved(saved: SavedPhrase) = editHistory { history.remove(saved.entry) }
+
+    fun clearHistory() = editHistory { history.clear() }
+
     override fun onCleared() {
         speaker.release()
+    }
+
+    private fun record(words: List<String>) {
+        val time = clock()
+        editHistory { history.add(words, time) }
+    }
+
+    private fun editHistory(change: () -> List<HistoryEntry>) {
+        viewModelScope.launch {
+            showHistory(withContext(historyDispatcher) { change() })
+        }
+    }
+
+    private fun showHistory(entries: List<HistoryEntry>) {
+        state = state.copy(history = entries.map { entry -> SavedPhrase(entry, entry.words.map(::choiceFor)) })
     }
 
     private fun choiceFor(word: String) = WordChoice(word, vocabulary.emojiFor(word), vocabulary.categoryOf(word))
@@ -141,8 +188,12 @@ class WriterViewModel(
                     ),
                     vocabulary = vocabulary,
                     speaker = AndroidSpeaker(application),
+                    history = PhraseHistory(FileHistoryStore(File(application.filesDir, "historial.txt"))),
                 )
             }
         }
+
+        @OptIn(ExperimentalCoroutinesApi::class)
+        private val historyDispatcher = Dispatchers.IO.limitedParallelism(1)
     }
 }

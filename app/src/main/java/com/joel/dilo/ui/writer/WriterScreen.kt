@@ -1,10 +1,15 @@
 package com.joel.dilo.ui.writer
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +28,9 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -32,8 +40,12 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +57,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.joel.dilo.R
 import com.joel.dilo.speech.SpeechProblem
 import com.joel.dilo.speech.SpeechState
+import com.joel.dilo.ui.history.HistoryActions
+import com.joel.dilo.ui.history.HistoryScreen
 import kotlinx.coroutines.launch
 
 class WriterActions(
@@ -56,6 +70,7 @@ class WriterActions(
     val onUndo: () -> Unit,
     val onClear: () -> Unit,
     val onSpeak: () -> Unit,
+    val onOpenHistory: () -> Unit,
 )
 
 @Composable
@@ -63,6 +78,7 @@ fun WriterRoute(viewModel: WriterViewModel = viewModel(factory = WriterViewModel
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    var showHistory by rememberSaveable { mutableStateOf(false) }
 
     fun notify(message: String, action: String? = null, onAction: () -> Unit = {}) {
         scope.launch {
@@ -88,21 +104,48 @@ fun WriterRoute(viewModel: WriterViewModel = viewModel(factory = WriterViewModel
                 if (!viewModel.state.hasText && viewModel.state.speech != SpeechState.Speaking) {
                     notify(context.getString(R.string.speak_empty))
                 } else {
-                    when (val speech = viewModel.toggleSpeech()) {
-                        SpeechState.Preparing -> notify(context.getString(R.string.speak_preparing))
-                        is SpeechState.Unavailable -> notify(
-                            context.getString(
-                                if (speech.problem == SpeechProblem.NO_ENGINE) R.string.speak_no_engine else R.string.speak_no_voice,
-                            ),
-                        )
-                        else -> Unit
-                    }
+                    speechProblem(viewModel.toggleSpeech())?.let { notify(context.getString(it)) }
                 }
             },
+            onOpenHistory = { showHistory = true },
         )
     }
 
-    WriterScreen(state = viewModel.state, actions = actions, snackbarHostState = snackbar)
+    val historyActions = remember(viewModel) {
+        HistoryActions(
+            onBack = { showHistory = false },
+            onUse = {
+                viewModel.useSaved(it)
+                showHistory = false
+            },
+            onSpeak = { saved -> speechProblem(viewModel.speakSaved(saved))?.let { notify(context.getString(it)) } },
+            onRemove = viewModel::removeSaved,
+            onClear = viewModel::clearHistory,
+        )
+    }
+
+    BackHandler(enabled = showHistory) { showHistory = false }
+
+    AnimatedContent(
+        targetState = showHistory,
+        transitionSpec = {
+            val direction = if (targetState) 1 else -1
+            (slideInHorizontally { it * direction / 4 } + fadeIn()) togetherWith (slideOutHorizontally { -it * direction / 4 } + fadeOut())
+        },
+        label = "screen",
+    ) { history ->
+        if (history) {
+            HistoryScreen(viewModel.state.history, historyActions, snackbar)
+        } else {
+            WriterScreen(state = viewModel.state, actions = actions, snackbarHostState = snackbar)
+        }
+    }
+}
+
+private fun speechProblem(speech: SpeechState): Int? = when (speech) {
+    SpeechState.Preparing -> R.string.speak_preparing
+    is SpeechState.Unavailable -> if (speech.problem == SpeechProblem.NO_ENGINE) R.string.speak_no_engine else R.string.speak_no_voice
+    else -> null
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -137,7 +180,7 @@ private fun CompactLayout(state: WriterUiState, actions: WriterActions, typing: 
             enter = fadeIn() + expandVertically(),
             exit = fadeOut() + shrinkVertically(),
         ) {
-            Header(Modifier.padding(top = 8.dp, bottom = 12.dp))
+            Header(actions.onOpenHistory, Modifier.padding(top = 8.dp, bottom = 12.dp))
         }
         PhraseCard(state, actions, Modifier.fillMaxWidth())
         Spacer(Modifier.height(16.dp))
@@ -157,7 +200,7 @@ private fun WideLayout(state: WriterUiState, actions: WriterActions) {
         horizontalArrangement = Arrangement.spacedBy(28.dp),
     ) {
         Column(Modifier.weight(0.9f)) {
-            Header(Modifier.padding(top = 20.dp, bottom = 20.dp))
+            Header(actions.onOpenHistory, Modifier.padding(top = 20.dp, bottom = 20.dp))
             PhraseCard(state, actions, Modifier.fillMaxWidth())
             Spacer(Modifier.weight(1f))
             WordInput(state.input, actions.onInputChange, actions.onSubmitInput, Modifier.fillMaxWidth())
@@ -175,7 +218,7 @@ private fun WideLayout(state: WriterUiState, actions: WriterActions) {
 }
 
 @Composable
-private fun Header(modifier: Modifier = Modifier) {
+private fun Header(onOpenHistory: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier
@@ -192,9 +235,12 @@ private fun Header(modifier: Modifier = Modifier) {
             )
         }
         Spacer(Modifier.size(12.dp))
-        Column {
+        Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
             Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        FilledTonalIconButton(onClick = onOpenHistory, modifier = Modifier.size(52.dp)) {
+            Icon(Icons.Rounded.History, contentDescription = stringResource(R.string.history), modifier = Modifier.size(28.dp))
         }
     }
 }
